@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SIDQIFY Halal Video Editing Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #080808;
+      --surface: #101010;
+      --card: #141414;
+      --border: rgba(255,255,255,0.07);
+      --gold: #C9A84C;
+      --gold-light: #E8C97A;
+      --gold-dim: rgba(201,168,76,0.15);
+      --white: #F5F0E8;
+      --muted: #6B6560;
+      --text: #D4CFC8;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    .cursor {
+      position: fixed;
+      width: 10px; height: 10px;
+      background: var(--gold);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: width 0.3s, height 0.3s;
+      mix-blend-mode: screen;
+    }
+    .cursor-ring {
+      position: fixed;
+      width: 36px; height: 36px;
+      border: 1px solid rgba(201,168,76,0.4);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: width 0.3s, height 0.3s;
+    }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 48px;
+      background: linear-gradient(to bottom, rgba(8,8,8,0.95), transparent);
+    }
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.6rem;
+      letter-spacing: 0.15em;
+      color: var(--white);
+    }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 36px; list-style: none; }
+    .nav-links a {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+    .nav-cta {
+      background: var(--gold);
+      color: #080808;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      text-decoration: none;
+      transition: background 0.3s, transform 0.2s;
+    }
+    .nav-cta:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    #hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 120px 24px 60px;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 50% 30%, rgba(201,168,76,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-tag {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      padding: 6px 18px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 0.9;
+      color: var(--white);
+      text-align: center;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+    .hero-title em {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--gold);
+    }
+    .hero-sub {
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      color: var(--muted);
+      max-width: 480px;
+      text-align: center;
+      line-height: 1.8;
+      margin-top: 24px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s forwards;
+    }
+    .hero-video-wrap {
+      width: 100%;
+      max-width: 960px;
+      margin-top: 52px;
+      opacity: 0;
+      animation: fadeUp 1s 0.8s forwards;
+    }
+    .hero-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16/9;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .hero-video-frame::before {
+      content: '';
+      position: absolute; inset: 0;
+      border: 1px solid rgba(201,168,76,0.2);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .hero-video-frame video, .hero-video-frame iframe {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .video-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, #0d0d0d, #151510);
+    }
+    .play-btn {
+      width: 72px; height: 72px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: transform 0.3s, background 0.3s;
+    }
+    .play-btn:hover { background: var(--gold-dim); transform: scale(1.1); }
+    .play-btn svg { margin-left: 4px; }
+    .video-placeholder-text {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .corner-tl, .corner-br {
+      position: absolute;
+      width: 24px; height: 24px;
+      z-index: 3;
+    }
+    .corner-tl { top: -1px; left: -1px; border-top: 2px solid var(--gold); border-left: 2px solid var(--gold); }
+    .corner-br { bottom: -1px; right: -1px; border-bottom: 2px solid var(--gold); border-right: 2px solid var(--gold); }
+
+    .hero-scroll {
+      margin-top: 48px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      opacity: 0;
+      animation: fadeUp 0.8s 1.2s forwards;
+    }
+    .hero-scroll span {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .scroll-line {
+      width: 1px; height: 40px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s infinite;
+    }
+
+    .stats-bar {
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      padding: 40px 48px;
+    }
+    .stat-item {
+      flex: 1;
+      text-align: center;
+      border-right: 1px solid var(--border);
+      padding: 0 24px;
+    }
+    .stat-item:last-child { border-right: none; }
+    .stat-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.2rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .stat-desc {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    #work { padding: 120px 48px; }
+
+    .section-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 30px; height: 1px;
+      background: var(--gold);
+    }
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 6vw, 5rem);
+      color: var(--white);
+      letter-spacing: 0.02em;
+      line-height: 1;
+      margin-bottom: 16px;
+    }
+    .section-title em {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      color: var(--gold);
+    }
+    .section-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      max-width: 440px;
+      line-height: 1.8;
+      margin-bottom: 60px;
+    }
+
+    .reels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .reel-card {
+      position: relative;
+      aspect-ratio: 9/16;
+      background: var(--card);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.4s cubic-bezier(0.25,0.8,0.25,1), border-color 0.3s;
+    }
+    .reel-card:hover { transform: translateY(-6px); border-color: rgba(201,168,76,0.3); }
+    .reel-card:hover .reel-overlay { opacity: 1; }
+    .reel-card video, .reel-card iframe { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .reel-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center;
+      gap: 12px;
+      background: linear-gradient(160deg, #111, #0c0c0a);
+    }
+    .reel-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3rem;
+      color: rgba(201,168,76,0.12);
+      line-height: 1;
+      text-align: center;
+    }
+    .reel-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+    }
+    .reel-overlay {
+      position: absolute; inset: 0;
+      background: rgba(201,168,76,0.08);
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .reel-play {
+      width: 52px; height: 52px;
+      border: 1.5px solid var(--gold);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #value { padding: 120px 48px; }
+    .value-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .testimonials-list { display: flex; flex-direction: column; gap: 24px; }
+    .testimonial-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 32px;
+      position: relative;
+      transition: border-color 0.3s;
+    }
+    .testimonial-card:hover { border-color: rgba(201,168,76,0.25); }
+    .quote-icon {
+      width: 28px; height: 28px;
+      margin-bottom: 14px;
+      opacity: 0.5;
+    }
+    .stars { color: var(--gold); font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 12px; }
+    .testimonial-text {
+      font-size: 0.92rem;
+      line-height: 1.9;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .testimonial-author { display: flex; align-items: center; gap: 12px; }
+    .author-avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+    .author-info { display: flex; flex-direction: column; gap: 2px; }
+    .author-name { font-size: 0.82rem; font-weight: 500; color: var(--white); }
+    .author-handle { font-size: 0.72rem; color: var(--muted); }
+
+    .value-props { display: flex; flex-direction: column; gap: 0; }
+    .value-item {
+      display: flex; align-items: flex-start; gap: 20px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      transition: padding-left 0.3s;
+    }
+    .value-item:first-child { border-top: 1px solid var(--border); }
+    .value-item:hover { padding-left: 8px; }
+    .value-icon {
+      width: 44px; height: 44px;
+      border: 1px solid rgba(201,168,76,0.3);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      color: var(--gold);
+    }
+    .value-text h4 {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--white);
+      margin-bottom: 4px;
+    }
+    .value-text p { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+
+    .halal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid rgba(201,168,76,0.3);
+      padding: 5px 12px;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 24px;
+      cursor: pointer;
+      transition: background 0.3s;
+      user-select: none;
+    }
+    .halal-badge:hover { background: var(--gold-dim); }
+    .halal-note {
+      display: none;
+      margin-top: 12px;
+      padding: 16px 18px;
+      border: 1px solid rgba(201,168,76,0.15);
+      border-left: 2px solid var(--gold);
+      background: rgba(201,168,76,0.04);
+      font-size: 0.8rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+    .halal-note.open { display: block; animation: fadeUp 0.3s forwards; }
+    .halal-note strong { color: var(--text); }
+
+    #booking { padding: 120px 48px; position: relative; overflow: hidden; }
+    .booking-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(201,168,76,0.04) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .booking-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .booking-perks { display: flex; flex-direction: column; gap: 12px; }
+    .perk-line {
+      display: flex; align-items: center; gap: 12px;
+      font-size: 0.83rem; color: var(--text);
+    }
+    .perk-line::before {
+      content: '';
+      width: 20px; height: 1px;
+      background: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .booking-form {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 48px;
+      position: relative;
+    }
+    .booking-form::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, var(--gold), transparent);
+    }
+    .form-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      color: var(--white);
+      letter-spacing: 0.05em;
+      margin-bottom: 32px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block;
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--white);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.88rem;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.3s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { border-color: rgba(201,168,76,0.5); }
+    .form-group textarea { resize: vertical; min-height: 100px; }
+    .form-group input::placeholder, .form-group textarea::placeholder { color: var(--muted); }
+    .form-group select option { background: #1a1a1a; }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--gold);
+      color: #080808;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border: none;
+      padding: 18px;
+      cursor: pointer;
+      transition: background 0.3s, transform 0.2s;
+      margin-top: 8px;
+    }
+    .submit-btn:hover { background: var(--gold-light); transform: translateY(-2px); }
+    .form-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: center;
+      margin-top: 16px;
+      line-height: 1.6;
+    }
+    .success-msg {
+      display: none;
+      text-align: center;
+      padding: 40px 24px;
+      color: var(--gold);
+      font-size: 0.95rem;
+      letter-spacing: 0.05em;
+      line-height: 2;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 0.15em;
+      color: var(--white);
+    }
+    .footer-logo span { color: var(--gold); }
+    .footer-note { font-size: 0.75rem; color: var(--muted); }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .footer-links a:hover { color: var(--gold); }
+
+    .lang-switcher {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      margin-right: 16px;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+      text-transform: uppercase;
+    }
+    .lang-btn.active {
+      background: var(--gold);
+      color: #080808;
+    }
+    .lang-btn:not(.active):hover { color: var(--gold); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.8s cubic-bezier(0.25,0.8,0.25,1), transform 0.8s cubic-bezier(0.25,0.8,0.25,1);
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+
+    @media (max-width: 900px) {
+      nav { padding: 18px 24px; }
+      .nav-links { display: none; }
+      #work, #value, #booking { padding: 80px 24px; }
+      footer { padding: 36px 24px; flex-direction: column; gap: 20px; text-align: center; }
+      .footer-links { justify-content: center; }
+      .value-grid { grid-template-columns: 1fr; gap: 48px; }
+      .booking-inner { grid-template-columns: 1fr; gap: 48px; }
+      .stats-bar { padding: 32px 24px; flex-wrap: wrap; }
+      .stat-item { min-width: 50%; border-right: none; border-bottom: 1px solid var(--border); padding: 16px; }
+      .stat-item:last-child { border-bottom: none; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .reels-grid { grid-template-columns: repeat(2, 1fr); }
+      .booking-form { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursorRing"></div>
+
+  <nav>
+    <div class="nav-logo">SIDQ<span>IFY</span></div>
+    <ul class="nav-links">
+      <li><a href="#work" data-i18n="nav_work">Work</a></li>
+      <li><a href="#value" data-i18n="nav_why">Why Us</a></li>
+      <li><a href="#booking" data-i18n="nav_book">Book</a></li>
+    </ul>
+    <div style="display:flex;align-items:center;">
+      <div class="lang-switcher">
+        <button class="lang-btn active" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" onclick="setLang('fr')">FR</button>
+      </div>
+      <a href="#booking" class="nav-cta" data-i18n="nav_cta">Book an Edit</a>
+    </div>
+  </nav>
+
+  <!-- ══════════════════════ HERO ══════════════════════ -->
+  <section id="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-tag" data-i18n="hero_tag">Halal Video Editing Studio</div>
+    <h1 class="hero-title" data-i18n="hero_title">We Make Your<br/>Content <em>Cut</em> Through</h1>
+    <p class="hero-sub" data-i18n="hero_sub">Fast turnarounds. Scroll-stopping edits. Built for creators and brands who refuse to blend in, without surrendering to the dunya.</p>
+
+    <div class="hero-video-wrap">
+      <div class="hero-video-frame">
+        <div class="corner-tl"></div>
+        <div class="corner-br"></div>
+        <!--
+          ═══════════════════════════════════════════════════
+          SHOWREEL PLACEHOLDER
+          Replace this block with your actual video embed:
+
+          YouTube / Vimeo iframe:
+          <iframe src="https://www.youtube.com/embed/YOUR_ID?autoplay=1&mute=1&loop=1&playlist=YOUR_ID"
+                  frameborder="0" allow="autoplay; fullscreen" allowfullscreen></iframe>
+
+          Self-hosted file:
+          <video src="your-showreel.mp4" autoplay muted loop playsinline></video>
+          ═══════════════════════════════════════════════════
+        -->
+        <div class="video-placeholder">
+          <div class="play-btn">
+            <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#C9A84C"/></svg>
+          </div>
+          <span class="video-placeholder-text">Your Showreel Goes Here</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll">
+      <span data-i18n="scroll">Scroll</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════ STATS ══════════════════════ -->
+  <div class="stats-bar reveal">
+
+    <div class="stat-item"><div class="stat-num">40+</div><div class="stat-desc" data-i18n="stat_edits">Edits Delivered</div></div>
+    <div class="stat-item"><div class="stat-num">98%</div><div class="stat-desc" data-i18n="stat_satisfaction">Client Satisfaction</div></div>
+
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════ WORK ══════════════════════ -->
+  <section id="work">
+    <div class="section-label reveal" data-i18n="work_label">Our Work</div>
+    <h2 class="section-title reveal" data-i18n="work_title">Edits That <em>Convert</em></h2>
+    <p class="section-sub reveal" data-i18n="work_sub">Short-form, long-form, reels, ads. Every edit is crafted to hold attention and drive results.</p>
+
+    <div class="reels-grid">
+      <!--
+        ═══════════════════════════════════════════════════
+        VERTICAL VIDEO PLACEHOLDERS (9:16)
+        Replace each .reel-placeholder with:
+
+        Self-hosted:
+        <video src="reel-1.mp4" muted loop playsinline></video>
+
+        YouTube Shorts iframe:
+        <iframe src="https://www.youtube.com/embed/SHORT_ID"
+                frameborder="0" allowfullscreen></iframe>
+        ═══════════════════════════════════════════════════
+      -->
+      <div class="reel-card reveal reveal-delay-1">
+        <video src="sdq-reel-1.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+      </div>
+      <div class="reel-card reveal reveal-delay-2">
+        <video src="sdq-reel-2.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+      </div>
+      <div class="reel-card reveal reveal-delay-3">
+        <video src="sdq-reel-3.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+        <div class="reel-overlay"><div class="reel-play"><svg width="16" height="16" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#C9A84C"/></svg></div></div>
+      </div>
+      <div class="reel-card reveal reveal-delay-1">
+        <video src="sdq-reel-4.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+        <div class="reel-overlay"><div class="reel-play"><svg width="16" height="16" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#C9A84C"/></svg></div></div>
+      </div>
+      <div class="reel-card reveal reveal-delay-2">
+        <video src="sdq-reel-5.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+        <div class="reel-overlay"><div class="reel-play"><svg width="16" height="16" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#C9A84C"/></svg></div></div>
+      </div>
+      <div class="reel-card reveal reveal-delay-3">
+        <video src="sdq-reel-6.mp4" loop playsinline controls style="width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;"></video>
+        <div class="reel-overlay"><div class="reel-play"><svg width="16" height="16" viewBox="0 0 24 24"><polygon points="5,3 19,12 5,21" fill="#C9A84C"/></svg></div></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════ VALUE + TESTIMONIALS ══════════════════════ -->
+  <section id="value">
+    <div class="value-grid">
+
+      <div>
+        <div class="section-label reveal" data-i18n="proof_label">Social Proof</div>
+        <h2 class="section-title reveal" data-i18n="proof_title">What Creators <em>Say</em></h2>
+        <div class="testimonials-list">
+          <div class="testimonial-card reveal">
+            <svg class="quote-icon" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 24V14.4C0 10.4 1.06667 7.06667 3.2 4.4C5.33333 1.6 8.26667 0 12 0V4C10.1333 4 8.6 4.73333 7.4 6.2C6.2 7.53333 5.6 9.33333 5.6 11.6H12V24H0ZM20 24V14.4C20 10.4 21.0667 7.06667 23.2 4.4C25.3333 1.6 28.2667 0 32 0V4C30.1333 4 28.6 4.73333 27.4 6.2C26.2 7.53333 25.6 9.33333 25.6 11.6H32V24H20Z" fill="#C9A84C"/>
+            </svg>
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text" data-i18n="t1_text">We have seen a significant improvement of our content on social media and reinforced credibility in this digital age, fantastic editor.</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">MA</div>
+              <div class="author-info"><span class="author-name">Mahmud</span><span class="author-handle">NGO Founder</span></div>
+            </div>
+          </div>
+          <div class="testimonial-card reveal reveal-delay-1">
+            <svg class="quote-icon" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 24V14.4C0 10.4 1.06667 7.06667 3.2 4.4C5.33333 1.6 8.26667 0 12 0V4C10.1333 4 8.6 4.73333 7.4 6.2C6.2 7.53333 5.6 9.33333 5.6 11.6H12V24H0ZM20 24V14.4C20 10.4 21.0667 7.06667 23.2 4.4C25.3333 1.6 28.2667 0 32 0V4C30.1333 4 28.6 4.73333 27.4 6.2C26.2 7.53333 25.6 9.33333 25.6 11.6H32V24H20Z" fill="#C9A84C"/>
+            </svg>
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text" data-i18n="t2_text">Videos are of great quality and makes our product stand out in this industry.</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">IB</div>
+              <div class="author-info"><span class="author-name">Ibrahim</span><span class="author-handle">Local Startup</span></div>
+            </div>
+          </div>
+          <div class="testimonial-card reveal reveal-delay-2">
+            <svg class="quote-icon" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0 24V14.4C0 10.4 1.06667 7.06667 3.2 4.4C5.33333 1.6 8.26667 0 12 0V4C10.1333 4 8.6 4.73333 7.4 6.2C6.2 7.53333 5.6 9.33333 5.6 11.6H12V24H0ZM20 24V14.4C20 10.4 21.0667 7.06667 23.2 4.4C25.3333 1.6 28.2667 0 32 0V4C30.1333 4 28.6 4.73333 27.4 6.2C26.2 7.53333 25.6 9.33333 25.6 11.6H32V24H20Z" fill="#C9A84C"/>
+            </svg>
+            <div class="stars">★★★★★</div>
+            <p class="testimonial-text" data-i18n="t3_text">We were in need of fast turn around for a project, he delivered great results. The lead editor uphold his principles as a muslim and did not use any music.</p>
+            <div class="testimonial-author">
+              <div class="author-avatar">MM</div>
+              <div class="author-info"><span class="author-name">Mariama</span><span class="author-handle">HR Manager</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label reveal" data-i18n="why_label">Why SIDQIFY</div>
+        <h2 class="section-title reveal" data-i18n="why_title">Built for <em>You</em></h2>
+        <div class="value-props reveal">
+
+          <div class="value-item">
+            <div class="value-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+              </svg>
+            </div>
+            <div class="value-text">
+              <h4 data-i18n="v1_title">Shared Values</h4>
+              <p data-i18n="v1_desc">We work exclusively with creators and brands who share our commitment to halal content. Your message, your mission — delivered with integrity.</p>
+            </div>
+          </div>
+
+          <div class="value-item">
+            <div class="value-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>
+              </svg>
+            </div>
+            <div class="value-text">
+              <h4 data-i18n="v2_title">Optimized for Social Media</h4>
+              <p data-i18n="v2_desc">Every edit is tailored for the right platform aspect ratios, captions, pacing, and hooks built to stop the scroll.</p>
+            </div>
+          </div>
+
+          <div class="value-item">
+            <div class="value-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <line x1="12" y1="1" x2="12" y2="23"/>
+                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+            </div>
+            <div class="value-text">
+              <h4 data-i18n="v3_title">Simple Pricing</h4>
+              <p data-i18n="v3_desc">Transparent packages, no hidden fees. You know exactly what you pay and what you get every time.</p>
+            </div>
+          </div>
+
+          <div class="value-item">
+            <div class="value-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div class="value-text">
+              <h4 data-i18n="v4_title">Halal Compliant</h4>
+              <p data-i18n="v4_desc">We respect your values. All content adheres to halal standards no compromises, no exceptions, ever.</p>
+            </div>
+          </div>
+
+        </div>
+        <div class="halal-badge reveal" onclick="toggleHalalNote(this)" id="halalBadge">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span data-i18n="halal_badge">Halal Compliant Tap to learn more</span>
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="halalChevron" style="transition:transform 0.3s; margin-left:4px;">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </div>
+        <div class="halal-note" id="halalNote" data-i18n="halal_note">
+          <strong>Our commitment to halal content:</strong><br/>
+          We exclusively use <strong>properly licensed tools and software</strong> in every project. We do not use music, sound effects, or any media that could be considered haram no unlicensed tracks, no questionable imagery, no content that conflicts with Islamic values. Every edit we deliver is clean, intentional, and made with your deen in mind.
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- ══════════════════════ BOOKING ══════════════════════ -->
+  <section id="booking">
+    <div class="booking-bg"></div>
+    <div class="booking-inner">
+
+      <div class="booking-left">
+        <div class="section-label reveal" data-i18n="book_label">Get Started</div>
+        <h2 class="section-title reveal" data-i18n="book_title">Book Your<br/><em>Edit Now</em></h2>
+        <p class="section-sub reveal" data-i18n="book_sub">Tell us about your project. We'll set up a quick call, align on your vision, and get your content moving.</p>
+        <div class="booking-perks reveal">
+          <div class="perk-line" data-i18n="perk1">Free 15-min discovery call included</div>
+          <div class="perk-line" data-i18n="perk2">No payment until you approve the brief</div>
+          <div class="perk-line" data-i18n="perk3">Revisions until you're satisfied</div>
+          <div class="perk-line" data-i18n="perk4">Dedicated editor assigned to your account</div>
+          <div class="perk-line" data-i18n="perk5">Reasonable turnarounds, always communicated</div>
+        </div>
+      </div>
+
+      <div class="booking-form reveal">
+        <div class="form-title" data-i18n="cal_title">Pick a Time</div>
+        <p class="form-note" style="margin-bottom:16px; text-align:left;" data-i18n="cal_sub">Choose a slot that works for you we'll handle the rest.</p>
+
+        <!-- Calendly inline widget begin -->
+        <div class="calendly-inline-widget" data-url="https://calendly.com/abdnllah-proton/30min?hide_event_type_details=1&background_color=101010&text_color=c9a84c&primary_color=c9a84c" style="min-width:320px;height:700px;"></div>
+        <script type="text/javascript" src="https://assets.calendly.com/assets/external/widget.js" async></script>
+        <!-- Calendly inline widget end -->
+
+        <p class="form-note" style="margin-top:12px;" data-i18n="cal_dm">Can't find a slot? DM us directly on Instagram.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ══════════════════════ FOOTER ══════════════════════ -->
+  <footer>
+    <div class="footer-logo">SIDQ<span>IFY</span></div>
+    <div class="footer-note">© 2025 Sidqify Studio by Abu Bakr. All rights reserved.</div>
+    <div class="footer-links">
+      <a href="#hero" data-i18n="footer_top">Top</a>
+      <a href="#work" data-i18n="nav_work">Work</a>
+      <a href="#booking" data-i18n="nav_book">Book</a>
+    </div>
+  </footer>
+
+  <script>
+    // ══════════════════════════════════════════
+    // TRANSLATIONS
+    // ══════════════════════════════════════════
+    const translations = {
+      en: {
+        nav_work: "Work",
+        nav_why: "Why Us",
+        nav_book: "Book",
+        nav_cta: "Book an Edit",
+        hero_tag: "Halal Video Editing Studio",
+        hero_title: "We Make Your<br/>Content <em>Cut</em> Through",
+        hero_sub: "Fast turnarounds. Scroll-stopping edits. Built for creators and brands who refuse to blend in, without surrendering to the dunya.",
+        scroll: "Scroll",
+        stat_delivery: "Avg. Delivery Time",
+        stat_edits: "Edits Delivered",
+        stat_satisfaction: "Client Satisfaction",
+        stat_creators: "Active Creators",
+        work_label: "Our Work",
+        work_title: "Edits That <em>Convert</em>",
+        work_sub: "Short-form, long-form, reels, ads. Every edit is crafted to hold attention and drive results.",
+        proof_label: "Social Proof",
+        proof_title: "What Creators <em>Say</em>",
+        t1_text: "We have seen a significant improvement of our content on social media and reinforced credibility in this digital age, fantastic editor.",
+        t2_text: "Videos are of great quality and makes our product stand out in this industry.",
+        t3_text: "We were in need of fast turn around for a project, he delivered great results. The lead editor uphold his principles as a muslim and did not use any music.",
+        why_label: "Why SIDQIFY",
+        why_title: "Built for <em>You</em>",
+        v1_title: "Shared Values",
+        v1_desc: "We work exclusively with creators and brands who share our commitment to halal content. Your message, your mission — delivered with integrity.",
+        v2_title: "Optimized for Social Media",
+        v2_desc: "Every edit is tailored for the right platform. Aspect ratios, captions, pacing, and hooks built to stop the scroll.",
+        v3_title: "Simple Pricing",
+        v3_desc: "Transparent packages, no hidden fees. You know exactly what you pay and what you get, every time.",
+        v4_title: "Halal Compliant",
+        v4_desc: "We respect your values. All content adheres to halal standards. No compromises, no exceptions, ever.",
+        halal_badge: "Halal Compliant. Tap to learn more",
+        halal_note: "<strong>Our commitment to halal content:</strong><br/>We exclusively use <strong>properly licensed tools and software</strong> in every project. We do not use music, sound effects, or any media that could be considered haram. No unlicensed tracks, no questionable imagery, no content that conflicts with Islamic values. Every edit we deliver is clean, intentional, and made with your deen in mind.",
+        book_label: "Get Started",
+        book_title: "Book Your<br/><em>Edit Now</em>",
+        book_sub: "Tell us about your project. We'll set up a quick call, align on your vision, and get your content moving.",
+        perk1: "Free 15-min discovery call included",
+        perk2: "No payment until you approve the brief",
+        perk3: "Revisions until you're satisfied",
+        perk4: "Dedicated editor assigned to your account",
+        perk5: "Reasonable turnarounds, always communicated",
+        cal_title: "Pick a Time",
+        cal_sub: "Choose a slot that works for you. We'll handle the rest.",
+        cal_dm: "Can't find a slot? DM us directly on Instagram.",
+        footer_top: "Top",
+      },
+      fr: {
+        nav_work: "Travaux",
+        nav_why: "Pourquoi nous",
+        nav_book: "Réserver",
+        nav_cta: "Réserver un montage",
+        hero_tag: "Studio de montage vidéo halal",
+        hero_title: "On fait passer votre<br/>contenu <em>au niveau</em> supérieur",
+        hero_sub: "Délais rapides. Montages qui accrochent. Fait pour les créateurs et les marques qui refusent de se fondre dans la masse, sans sacrifier leurs valeurs.",
+        scroll: "Défiler",
+        stat_delivery: "Délai moyen de livraison",
+        stat_edits: "Montages livrés",
+        stat_satisfaction: "Satisfaction client",
+        stat_creators: "Créateurs actifs",
+        work_label: "Nos Travaux",
+        work_title: "Des montages qui <em>convertissent</em>",
+        work_sub: "Format court, long, reels, publicités. Chaque montage est conçu pour capter l'attention et générer des résultats.",
+        proof_label: "Témoignages",
+        proof_title: "Ce que disent les <em>créateurs</em>",
+        t1_text: "Nous avons constaté une amélioration significative de notre contenu sur les réseaux sociaux et une crédibilité renforcée à l'ère numérique, un monteur fantastique.",
+        t2_text: "Les vidéos sont de grande qualité et font ressortir notre produit dans ce secteur.",
+        t3_text: "Nous avions besoin d'un rendu rapide pour un projet, il a livré d'excellents résultats. Le monteur principal a respecté ses principes en tant que musulman et n'a utilisé aucune musique.",
+        why_label: "Pourquoi SIDQIFY",
+        why_title: "Fait pour <em>vous</em>",
+        v1_title: "Valeurs communes",
+        v1_desc: "Nous travaillons exclusivement avec des créateurs et des marques qui partagent notre engagement envers un contenu halal. Votre message, votre mission — livrés avec intégrité.",
+        v2_title: "Optimisé pour les réseaux sociaux",
+        v2_desc: "Chaque montage est adapté à la bonne plateforme. Formats, sous-titres, rythme et accroches conçus pour stopper le défilement.",
+        v3_title: "Tarification simple",
+        v3_desc: "Des forfaits transparents, sans frais cachés. Vous savez exactement ce que vous payez et ce que vous obtenez, à chaque fois.",
+        v4_title: "Conforme halal",
+        v4_desc: "Nous respectons vos valeurs. Tout le contenu respecte les normes halal. Aucun compromis, aucune exception.",
+        halal_badge: "Conforme halal. Appuyez pour en savoir plus",
+        halal_note: "<strong>Notre engagement envers un contenu halal :</strong><br/>Nous utilisons exclusivement des <strong>outils et logiciels correctement licenciés</strong> dans chaque projet. Nous n'utilisons pas de musique, d'effets sonores ou tout autre média pouvant être considéré comme haram. Aucune piste non licenciée, aucune image douteuse, aucun contenu contraire aux valeurs islamiques. Chaque montage que nous livrons est propre, intentionnel et réalisé en gardant votre deen à l'esprit.",
+        book_label: "Commencer",
+        book_title: "Réservez votre<br/><em>montage maintenant</em>",
+        book_sub: "Parlez-nous de votre projet. On organisera un appel rapide, on alignera notre vision, et on mettra votre contenu en mouvement.",
+        perk1: "Appel découverte de 15 min offert",
+        perk2: "Aucun paiement avant validation du brief",
+        perk3: "Révisions jusqu'à votre satisfaction",
+        perk4: "Un monteur dédié assigné à votre compte",
+        perk5: "Délais raisonnables, toujours communiqués",
+        cal_title: "Choisissez un créneau",
+        cal_sub: "Sélectionnez un créneau qui vous convient. On s'occupe du reste.",
+        cal_dm: "Pas de créneau disponible ? Envoyez-nous un DM sur Instagram.",
+        footer_top: "Haut",
+      }
+    };
+
+    let currentLang = 'en';
+
+    function setLang(lang) {
+      currentLang = lang;
+      const t = translations[lang];
+
+      // Update all data-i18n elements
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key] !== undefined) {
+          el.innerHTML = t[key];
+        }
+      });
+
+      // Toggle active button
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim().toLowerCase() === lang);
+      });
+
+      // Re-close halal note on lang switch
+      const note = document.getElementById('halalNote');
+      const chevron = document.getElementById('halalChevron');
+      if (note) { note.classList.remove('open'); }
+      if (chevron) { chevron.style.transform = 'rotate(0deg)'; }
+    }
+
+    // ── Custom cursor ──
+    const cursor = document.getElementById('cursor');
+    const ring = document.getElementById('cursorRing');
+    let mx = 0, my = 0, rx = 0, ry = 0;
+
+    document.addEventListener('mousemove', e => {
+      mx = e.clientX; my = e.clientY;
+      cursor.style.left = mx + 'px';
+      cursor.style.top = my + 'px';
+    });
+
+    (function animateRing() {
+      rx += (mx - rx) * 0.12;
+      ry += (my - ry) * 0.12;
+      ring.style.left = rx + 'px';
+      ring.style.top = ry + 'px';
+      requestAnimationFrame(animateRing);
+    })();
+
+    document.querySelectorAll('a, button, .reel-card').forEach(el => {
+      el.addEventListener('mouseenter', () => {
+        cursor.style.width = '20px'; cursor.style.height = '20px';
+        ring.style.width = '60px'; ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', () => {
+        cursor.style.width = '10px'; cursor.style.height = '10px';
+        ring.style.width = '36px'; ring.style.height = '36px';
+      });
+    });
+
+    // ── Halal note toggle ──
+    function toggleHalalNote(el) {
+      const note = document.getElementById('halalNote');
+      const chevron = document.getElementById('halalChevron');
+      note.classList.toggle('open');
+      chevron.style.transform = note.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+
+    // ── Scroll reveal ──
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+
+    // ── Fix fullscreen to keep 9:16 ratio ──
+    document.querySelectorAll('.reel-card video').forEach(vid => {
+      vid.addEventListener('fullscreenchange', () => {
+        if (document.fullscreenElement === vid) {
+          document.exitFullscreen();
+          openReelOverlay(vid);
+        }
+      });
+    });
+
+    function openReelOverlay(bgVid) {
+      const overlay = document.createElement('div');
+      overlay.id = 'reelOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.95);display:flex;align-items:center;justify-content:center;';
+      const wrap = document.createElement('div');
+      wrap.style.cssText = 'position:relative;height:90vh;width:calc(90vh * 9/16);max-width:95vw;';
+
+      // Remember where the video lived so we can put it back
+      const cardParent = bgVid.parentElement;
+      const cardNextSibling = bgVid.nextSibling;
+
+      // Move the actual video element into the overlay (no duplicate)
+      bgVid.style.cssText = 'width:100%;height:100%;object-fit:contain;background:#000;';
+      bgVid.controls = true;
+      wrap.appendChild(bgVid);
+
+      const close = document.createElement('button');
+      close.innerHTML = '✕';
+      close.style.cssText = 'position:absolute;top:-36px;right:0;background:none;border:none;color:#C9A84C;font-size:1.6rem;cursor:pointer;';
+      close.onclick = () => {
+        // Restore video back into its card
+        bgVid.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:2;';
+        bgVid.controls = true;
+        if (cardNextSibling) cardParent.insertBefore(bgVid, cardNextSibling);
+        else cardParent.appendChild(bgVid);
+        document.body.removeChild(overlay);
+      };
+      overlay.addEventListener('click', e => { if (e.target === overlay) close.click(); });
+      document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close.click(); document.removeEventListener('keydown', esc); } });
+      wrap.appendChild(close); overlay.appendChild(wrap);
+      document.body.appendChild(overlay);
+    }
+  </script>
+
+</body>
+</html>
