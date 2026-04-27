@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sidq",
+  "compatibility_date": "2026-04-27",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": "sidqify - v1.0.4"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
